@@ -1,4 +1,4 @@
-<!-- QAS v75 Conduct inline edit + pre-loaded data, Excel exports -->
+<!-- QAS v76 Conduct free-text inputs, inline edit, Excel exports -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3268,21 +3268,18 @@ async function loadAdminConduct() {
       get('/conduct/class/'+encodeURIComponent(cls)+'?term='+encodeURIComponent(term)+'&exam_type='+examType).catch(()=>[])
     ]);
     var existMap = {}; (data||[]).forEach(function(e){ existMap[e.student_id]=e; });
-    var CO = ['Excellent','Very Good','Good','Fair','Poor'];
-    var IO = ['Very High','High','Average','Low'];
-    var AO = ['Excellent','Very Good','Good','Fair','Poor'];
-    function mkSel(id,opts,val){ return '<select class="form-control" id="'+id+'" style="width:110px;padding:2px 4px;font-size:11px;">'+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+o+'</option>';}).join('')+'</select>'; }
+    function mkTxt(id, val, ph, w){ return '<input class="form-control" id="'+id+'" style="width:'+(w||'110px')+';font-size:11px;padding:2px 4px;" value="'+val.replace(/"/g,'&quot;')+'" placeholder="'+ph+'"/>'; }
     var ids = stdList.map(function(s){return s.id;});
     var rows = stdList.map(function(s){
       var ex = existMap[s.id]||{};
       return '<tr>'
         +'<td><strong>'+s.full_name+'</strong></td>'
-        +'<td>'+mkSel('acc_'+s.id,CO,ex.conduct||'')+'</td>'
-        +'<td>'+mkSel('aci_'+s.id,IO,ex.interest||'')+'</td>'
-        +'<td>'+mkSel('aca_'+s.id,AO,ex.attitude||'')+'</td>'
-        +'<td><input class="form-control" id="acr_'+s.id+'" style="width:150px;font-size:11px;padding:2px 4px;" value="'+(ex.teacher_remark||'').replace(/"/g,'&quot;')+'" placeholder="Remark"/></td>'
-        +'<td><input class="form-control" id="acp_'+s.id+'" style="width:90px;font-size:11px;padding:2px 4px;" value="'+(ex.promoted_to||'')+'" placeholder="e.g. Basic 3"/></td>'
-        +'<td><input class="form-control" id="acn_'+s.id+'" style="width:110px;font-size:11px;padding:2px 4px;" value="'+(ex.next_term_begins||'')+'" placeholder="e.g. Jan 13"/></td>'
+        +'<td>'+mkTxt('acc_'+s.id, ex.conduct||'', 'e.g. Excellent')+'</td>'
+        +'<td>'+mkTxt('aci_'+s.id, ex.interest||'', 'e.g. Very High')+'</td>'
+        +'<td>'+mkTxt('aca_'+s.id, ex.attitude||'', 'e.g. Good')+'</td>'
+        +'<td>'+mkTxt('acr_'+s.id, ex.teacher_remark||'', 'Remark', '150px')+'</td>'
+        +'<td>'+mkTxt('acp_'+s.id, ex.promoted_to||'', 'e.g. Basic 3', '90px')+'</td>'
+        +'<td>'+mkTxt('acn_'+s.id, ex.next_term_begins||'', 'e.g. Jan 13', '110px')+'</td>'
         +'<td><button class="btn btn-primary btn-sm" title="Save this student" onclick="saveInlineConduct('+s.id+',\''+term+'\',\''+examType+'\')"><i class="fas fa-save"></i></button></td>'
         +'</tr>';
     }).join('');
@@ -3339,25 +3336,17 @@ async function openConductEntry() {
   var existMap = {};
   (existing||[]).forEach(function(e){ existMap[e.student_id] = e; });
 
-  var CONDUCT_OPTS = ['Excellent','Very Good','Good','Fair','Poor'];
-  var INTEREST_OPTS = ['Very High','High','Average','Low'];
-  var ATTITUDE_OPTS = ['Excellent','Very Good','Good','Fair','Poor'];
-
-  function sel(id, opts, val) {
-    return '<select class="form-control" id="'+id+'" style="width:110px;padding:3px;font-size:12px;">'
-      + opts.map(function(o){ return '<option'+(o===val?' selected':'')+'>'+o+'</option>'; }).join('')
-      + '</select>';
-  }
+  function mkInp(id, val, ph, w){ return '<input class="form-control" id="'+id+'" style="width:'+(w||'110px')+';padding:4px;font-size:12px;" placeholder="'+ph+'" value="'+val.replace(/"/g,'&quot;')+'"/>'; }
 
   var rows = stdList.map(function(s){
     var ex = existMap[s.id] || {};
     return '<tr><td><strong>'+s.full_name+'</strong></td>'
-      +'<td>'+sel('cc_'+s.id, CONDUCT_OPTS, ex.conduct||'')+'</td>'
-      +'<td>'+sel('ci_'+s.id, INTEREST_OPTS, ex.interest||'')+'</td>'
-      +'<td>'+sel('ca_'+s.id, ATTITUDE_OPTS, ex.attitude||'')+'</td>'
-      +'<td><input class="form-control" id="cr_'+s.id+'" style="width:150px;padding:4px;font-size:12px;" placeholder="Remark" value="'+(ex.teacher_remark||'').replace(/"/g,'&quot;')+'"/></td>'
-      +'<td><input class="form-control" id="cp_'+s.id+'" style="width:90px;padding:4px;font-size:12px;" placeholder="e.g. Basic 3" value="'+(ex.promoted_to||'')+'"/></td>'
-      +'<td><input class="form-control" id="cn_'+s.id+'" style="width:110px;padding:4px;font-size:12px;" placeholder="e.g. Jan 13, 2025" value="'+(ex.next_term_begins||'')+'"/></td>'
+      +'<td>'+mkInp('cc_'+s.id, ex.conduct||'', 'e.g. Excellent')+'</td>'
+      +'<td>'+mkInp('ci_'+s.id, ex.interest||'', 'e.g. Very High')+'</td>'
+      +'<td>'+mkInp('ca_'+s.id, ex.attitude||'', 'e.g. Good')+'</td>'
+      +'<td>'+mkInp('cr_'+s.id, ex.teacher_remark||'', 'Remark', '150px')+'</td>'
+      +'<td>'+mkInp('cp_'+s.id, ex.promoted_to||'', 'e.g. Basic 3', '90px')+'</td>'
+      +'<td>'+mkInp('cn_'+s.id, ex.next_term_begins||'', 'e.g. Jan 13, 2025', '110px')+'</td>'
       +'</tr>';
   }).join('');
   openModal('Enter Conduct – '+cls+' | '+term,
@@ -3492,19 +3481,16 @@ async function loadTeacherConduct() {
       get('/conduct/class/'+encodeURIComponent(cls)+'?term='+encodeURIComponent(term)+'&exam_type='+examType).catch(()=>[])
     ]);
     var existMap = {}; (data||[]).forEach(function(e){ existMap[e.student_id]=e; });
-    var CO = ['Excellent','Very Good','Good','Fair','Poor'];
-    var IO = ['Very High','High','Average','Low'];
-    var AO = ['Excellent','Very Good','Good','Fair','Poor'];
-    function mkSel(id,opts,val){ return '<select class="form-control" id="'+id+'" style="width:110px;padding:2px 4px;font-size:11px;">'+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+o+'</option>';}).join('')+'</select>'; }
+    function mkTxt2(id, val, ph, w){ return '<input class="form-control" id="'+id+'" style="width:'+(w||'110px')+';font-size:11px;padding:2px 4px;" value="'+val.replace(/"/g,'&quot;')+'" placeholder="'+ph+'"/>'; }
     var ids = stdList.map(function(s){return s.id;});
     var rows = stdList.map(function(s){
       var ex = existMap[s.id]||{};
       return '<tr>'
         +'<td><strong>'+s.full_name+'</strong></td>'
-        +'<td>'+mkSel('tcc_'+s.id,CO,ex.conduct||'')+'</td>'
-        +'<td>'+mkSel('tci_'+s.id,IO,ex.interest||'')+'</td>'
-        +'<td>'+mkSel('tca_'+s.id,AO,ex.attitude||'')+'</td>'
-        +'<td><input class="form-control" id="tcr_'+s.id+'" style="width:160px;font-size:11px;padding:2px 4px;" value="'+(ex.teacher_remark||'').replace(/"/g,'&quot;')+'" placeholder="Remark"/></td>'
+        +'<td>'+mkTxt2('tcc_'+s.id, ex.conduct||'', 'e.g. Excellent')+'</td>'
+        +'<td>'+mkTxt2('tci_'+s.id, ex.interest||'', 'e.g. Very High')+'</td>'
+        +'<td>'+mkTxt2('tca_'+s.id, ex.attitude||'', 'e.g. Good')+'</td>'
+        +'<td>'+mkTxt2('tcr_'+s.id, ex.teacher_remark||'', 'Remark', '160px')+'</td>'
         +'<td><button class="btn btn-primary btn-sm" title="Save" onclick="saveTeacherInlineConduct('+s.id+',\''+term+'\',\''+examType+'\')"><i class="fas fa-save"></i></button></td>'
         +'</tr>';
     }).join('');
