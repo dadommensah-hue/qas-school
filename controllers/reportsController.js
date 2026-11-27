@@ -202,38 +202,71 @@ exports.studentReport = async (req, res) => {
     y += 32;
 
     // ── PROMOTED / NEXT TERM ──
-    const dbPromotedTo = conductData?.promoted_to || promoted_to;
-    if (dbPromotedTo || next_term_begins) {
+    const dbPromotedTo    = conductData?.promoted_to    || promoted_to    || '';
+    const dbNextTermBegin = conductData?.next_term_begins || next_term_begins || '';
+    if (dbPromotedTo || dbNextTermBegin) {
       doc.rect(M, y, W, 28).fillAndStroke('#fffbeb','#fde68a');
       doc.fillColor('#92400e').fontSize(11).font('Helvetica-Bold');
-      if (dbPromotedTo) doc.text(`PROMOTED TO: ${dbPromotedTo}`, M+8, y+9);
-      if (next_term_begins) doc.text(`NEXT TERM BEGINS: ${next_term_begins}`, dbPromotedTo?M+230:M+8, y+9);
+      if (dbPromotedTo)    doc.text(`PROMOTED TO: ${dbPromotedTo.toUpperCase()}`, M+8, y+9, {width: W/2-12});
+      if (dbNextTermBegin) doc.text(`NEXT TERM BEGINS: ${dbNextTermBegin}`, M+W/2+8, y+9, {width: W/2-12});
       y += 34;
     }
 
     // ── CONDUCT & REMARKS ──
     doc.fillColor('#1e3a5f').fontSize(11).font('Helvetica-Bold').text('CONDUCT & REMARKS', M, y); y += 14;
-    doc.rect(M, y, W, 74).fillAndStroke('#f8fafc','#e2e8f0');
+
     const conductItems = [
-      {label:'CONDUCT',           value: conductData?.conduct||''},
-      {label:'INTEREST',          value: conductData?.interest||''},
-      {label:'ATTITUDE IN CLASS', value: conductData?.attitude||''},
+      {label:'CONDUCT',                value: conductData?.conduct||''},
+      {label:'INTEREST',               value: conductData?.interest||''},
+      {label:'ATTITUDE IN CLASS',      value: conductData?.attitude||''},
       {label:"CLASS TEACHER'S REMARK", value: conductData?.teacher_remark||''}
     ];
-    [[0,1],[2,3]].forEach((pair, ri) => {
-      pair.forEach((ci, col) => {
-        const item = conductItems[ci];
-        const x = col===0 ? M+8 : M+W/2+8;
-        const itemY = y+8 + ri*26;
-        doc.fillColor('#6b7280').fontSize(9).font('Helvetica-Bold').text(item.label+':', x, itemY);
-        if (item.value) {
-          doc.fillColor('#1e3a5f').fontSize(10).font('Helvetica-Bold').text(item.value, x+8, itemY+12, {width:W/2-24});
-        } else {
-          doc.moveTo(x+8, itemY+22).lineTo(x+W/2-20, itemY+22).strokeColor('#94a3b8').lineWidth(0.5).stroke();
-        }
-      });
+    const colW = W/2 - 16;
+
+    // Pre-calculate row heights dynamically based on text wrapping
+    function textHeight(text, fontSize, width) {
+      if (!text) return 14;
+      doc.fontSize(fontSize).font('Helvetica-Bold');
+      const approxCharsPerLine = Math.floor(width / (fontSize * 0.55));
+      const lines = Math.ceil(text.length / approxCharsPerLine) || 1;
+      return lines * (fontSize + 3);
+    }
+
+    // Row 0: CONDUCT (left) + INTEREST (right)
+    const r0LeftH  = textHeight(conductItems[0].value, 10, colW);
+    const r0RightH = textHeight(conductItems[1].value, 10, colW);
+    const r0H = Math.max(r0LeftH, r0RightH, 28) + 20;
+
+    // Row 1: ATTITUDE (left) + REMARK (right)
+    const r1LeftH  = textHeight(conductItems[2].value, 10, colW);
+    const r1RightH = textHeight(conductItems[3].value, 10, colW);
+    const r1H = Math.max(r1LeftH, r1RightH, 28) + 20;
+
+    const boxH = r0H + r1H + 8;
+    doc.rect(M, y, W, boxH).fillAndStroke('#f8fafc','#e2e8f0');
+
+    // Draw row 0
+    [[0, M+8],[1, M+W/2+8]].forEach(([ci, x]) => {
+      const item = conductItems[ci];
+      doc.fillColor('#6b7280').fontSize(9).font('Helvetica-Bold').text(item.label+':', x, y+8);
+      if (item.value) {
+        doc.fillColor('#1e3a5f').fontSize(10).font('Helvetica-Bold')
+           .text(item.value.toUpperCase(), x+4, y+20, {width: colW, lineGap:2});
+      }
     });
-    y += 80;
+
+    // Draw row 1
+    const r1Y = y + r0H + 4;
+    [[2, M+8],[3, M+W/2+8]].forEach(([ci, x]) => {
+      const item = conductItems[ci];
+      doc.fillColor('#6b7280').fontSize(9).font('Helvetica-Bold').text(item.label+':', x, r1Y+4);
+      if (item.value) {
+        doc.fillColor('#1e3a5f').fontSize(10).font('Helvetica-Bold')
+           .text(item.value.toUpperCase(), x+4, r1Y+16, {width: colW, lineGap:2});
+      }
+    });
+
+    y += boxH + 8;
 
     // ── FOOTER ──
     doc.fillColor('#374151').fontSize(10).font('Helvetica-Bold')

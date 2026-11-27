@@ -1,4 +1,4 @@
-<!-- QAS v76 Conduct free-text inputs, inline edit, Excel exports -->
+<!-- QAS v77 Conduct PDF box auto-height fix, old modal entry style -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3250,7 +3250,7 @@ async function adminConduct() {
     </select>
   </div>
   <div class="card"><div class="card-header"><h3>🏆 Conduct & Remarks</h3>
-    <span style="font-size:12px;color:var(--text-muted);font-style:italic;">Edit directly in the table, then click Save per student or Save All</span>
+    <button class="btn btn-primary btn-sm" onclick="openConductEntry()"><i class="fas fa-edit"></i> Enter Conduct</button>
   </div>
   <div class="card-body table-wrap" id="conductTable"><div class="loading-overlay"><div class="spinner"></div></div></div>
   </div>`;
@@ -3263,63 +3263,12 @@ async function loadAdminConduct() {
   var examType = document.getElementById('ac_type')?.value||'end_of_term';
   document.getElementById('conductTable').innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
   try {
-    var [stdList, data] = await Promise.all([
-      get('/students/class/'+encodeURIComponent(cls)),
-      get('/conduct/class/'+encodeURIComponent(cls)+'?term='+encodeURIComponent(term)+'&exam_type='+examType).catch(()=>[])
-    ]);
-    var existMap = {}; (data||[]).forEach(function(e){ existMap[e.student_id]=e; });
-    function mkTxt(id, val, ph, w){ return '<input class="form-control" id="'+id+'" style="width:'+(w||'110px')+';font-size:11px;padding:2px 4px;" value="'+val.replace(/"/g,'&quot;')+'" placeholder="'+ph+'"/>'; }
-    var ids = stdList.map(function(s){return s.id;});
-    var rows = stdList.map(function(s){
-      var ex = existMap[s.id]||{};
-      return '<tr>'
-        +'<td><strong>'+s.full_name+'</strong></td>'
-        +'<td>'+mkTxt('acc_'+s.id, ex.conduct||'', 'e.g. Excellent')+'</td>'
-        +'<td>'+mkTxt('aci_'+s.id, ex.interest||'', 'e.g. Very High')+'</td>'
-        +'<td>'+mkTxt('aca_'+s.id, ex.attitude||'', 'e.g. Good')+'</td>'
-        +'<td>'+mkTxt('acr_'+s.id, ex.teacher_remark||'', 'Remark', '150px')+'</td>'
-        +'<td>'+mkTxt('acp_'+s.id, ex.promoted_to||'', 'e.g. Basic 3', '90px')+'</td>'
-        +'<td>'+mkTxt('acn_'+s.id, ex.next_term_begins||'', 'e.g. Jan 13', '110px')+'</td>'
-        +'<td><button class="btn btn-primary btn-sm" title="Save this student" onclick="saveInlineConduct('+s.id+',\''+term+'\',\''+examType+'\')"><i class="fas fa-save"></i></button></td>'
-        +'</tr>';
-    }).join('');
-    document.getElementById('conductTable').innerHTML = stdList.length
-      ? '<table><thead><tr><th>Student</th><th>Conduct</th><th>Interest</th><th>Attitude</th><th>Teacher Remark</th><th>Promoted To</th><th>Next Term Begins</th><th>Save</th></tr></thead><tbody>'
-        +rows+'</tbody></table>'
-        +'<div style="margin-top:12px;text-align:right;"><button class="btn btn-primary" onclick="saveAllAdminConduct('+JSON.stringify(ids)+',\''+term+'\',\''+examType+'\')"><i class="fas fa-save"></i> Save All Students</button></div>'
-      : '<div class="empty-state"><h4>No students found</h4></div>';
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function saveInlineConduct(id, term, examType) {
-  try {
-    await post('/conduct', {
-      student_id:id, term, exam_type:examType,
-      conduct:         document.getElementById('acc_'+id)?.value||'',
-      interest:        document.getElementById('aci_'+id)?.value||'',
-      attitude:        document.getElementById('aca_'+id)?.value||'',
-      teacher_remark:  document.getElementById('acr_'+id)?.value||'',
-      promoted_to:     document.getElementById('acp_'+id)?.value||'',
-      next_term_begins:document.getElementById('acn_'+id)?.value||''
-    });
-    toast('Saved!','success');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function saveAllAdminConduct(ids, term, examType) {
-  try {
-    for (var i=0;i<ids.length;i++){
-      var id=ids[i];
-      await post('/conduct',{student_id:id,term,exam_type:examType,
-        conduct:         document.getElementById('acc_'+id)?.value||'',
-        interest:        document.getElementById('aci_'+id)?.value||'',
-        attitude:        document.getElementById('aca_'+id)?.value||'',
-        teacher_remark:  document.getElementById('acr_'+id)?.value||'',
-        promoted_to:     document.getElementById('acp_'+id)?.value||'',
-        next_term_begins:document.getElementById('acn_'+id)?.value||''
-      });
-    }
-    toast('All conduct saved!','success');
+    var data = await get('/conduct/class/'+encodeURIComponent(cls)+'?term='+encodeURIComponent(term)+'&exam_type='+examType);
+    document.getElementById('conductTable').innerHTML = data?.length
+      ? '<table><thead><tr><th>Student</th><th>Conduct</th><th>Interest</th><th>Attitude</th><th>Teacher Remark</th><th>Promoted To</th><th>Next Term Begins</th><th>Action</th></tr></thead><tbody>'
+        + data.map(function(s){ return '<tr><td><strong>'+s.full_name+'</strong></td><td>'+(s.conduct||'—')+'</td><td>'+(s.interest||'—')+'</td><td>'+(s.attitude||'—')+'</td><td>'+(s.teacher_remark||'—')+'</td><td>'+(s.promoted_to||'—')+'</td><td>'+(s.next_term_begins||'—')+'</td><td><button class="btn btn-info btn-sm" onclick="editConductModal('+s.id+',\''+s.full_name.replace(/'/g,"\\'")+'\')"><i class="fas fa-edit"></i></button></td></tr>'; }).join('')
+        + '</tbody></table>'
+      : '<div class="empty-state"><h4>No conduct records yet. Click "Enter Conduct" to add.</h4></div>';
   } catch(e){ toast(e.message,'error'); }
 }
 
@@ -3476,57 +3425,12 @@ async function loadTeacherConduct() {
   if (!tcEl) return;
   tcEl.innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
   try {
-    var [stdList, data] = await Promise.all([
-      get('/students/class/'+encodeURIComponent(cls)),
-      get('/conduct/class/'+encodeURIComponent(cls)+'?term='+encodeURIComponent(term)+'&exam_type='+examType).catch(()=>[])
-    ]);
-    var existMap = {}; (data||[]).forEach(function(e){ existMap[e.student_id]=e; });
-    function mkTxt2(id, val, ph, w){ return '<input class="form-control" id="'+id+'" style="width:'+(w||'110px')+';font-size:11px;padding:2px 4px;" value="'+val.replace(/"/g,'&quot;')+'" placeholder="'+ph+'"/>'; }
-    var ids = stdList.map(function(s){return s.id;});
-    var rows = stdList.map(function(s){
-      var ex = existMap[s.id]||{};
-      return '<tr>'
-        +'<td><strong>'+s.full_name+'</strong></td>'
-        +'<td>'+mkTxt2('tcc_'+s.id, ex.conduct||'', 'e.g. Excellent')+'</td>'
-        +'<td>'+mkTxt2('tci_'+s.id, ex.interest||'', 'e.g. Very High')+'</td>'
-        +'<td>'+mkTxt2('tca_'+s.id, ex.attitude||'', 'e.g. Good')+'</td>'
-        +'<td>'+mkTxt2('tcr_'+s.id, ex.teacher_remark||'', 'Remark', '160px')+'</td>'
-        +'<td><button class="btn btn-primary btn-sm" title="Save" onclick="saveTeacherInlineConduct('+s.id+',\''+term+'\',\''+examType+'\')"><i class="fas fa-save"></i></button></td>'
-        +'</tr>';
-    }).join('');
-    tcEl.innerHTML = stdList.length
-      ? '<table><thead><tr><th>Student</th><th>Conduct</th><th>Interest</th><th>Attitude</th><th>Teacher Remark</th><th>Save</th></tr></thead><tbody>'
-        +rows+'</tbody></table>'
-        +'<div style="margin-top:12px;text-align:right;"><button class="btn btn-primary" onclick="saveAllTeacherConduct('+JSON.stringify(ids)+',\''+term+'\',\''+examType+'\')"><i class="fas fa-save"></i> Save All Students</button></div>'
-      : '<div class="empty-state"><h4>No students found</h4></div>';
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function saveTeacherInlineConduct(id, term, examType) {
-  try {
-    await post('/conduct', {
-      student_id:id, term, exam_type:examType,
-      conduct:        document.getElementById('tcc_'+id)?.value||'',
-      interest:       document.getElementById('tci_'+id)?.value||'',
-      attitude:       document.getElementById('tca_'+id)?.value||'',
-      teacher_remark: document.getElementById('tcr_'+id)?.value||''
-    });
-    toast('Saved!','success');
-  } catch(e){ toast(e.message,'error'); }
-}
-
-async function saveAllTeacherConduct(ids, term, examType) {
-  try {
-    for (var i=0;i<ids.length;i++){
-      var id=ids[i];
-      await post('/conduct',{student_id:id,term,exam_type:examType,
-        conduct:        document.getElementById('tcc_'+id)?.value||'',
-        interest:       document.getElementById('tci_'+id)?.value||'',
-        attitude:       document.getElementById('tca_'+id)?.value||'',
-        teacher_remark: document.getElementById('tcr_'+id)?.value||''
-      });
-    }
-    toast('All conduct saved!','success');
+    var data = await get('/conduct/class/'+encodeURIComponent(cls)+'?term='+encodeURIComponent(term)+'&exam_type='+examType);
+    tcEl.innerHTML = data?.length
+      ? '<table><thead><tr><th>Student</th><th>Conduct</th><th>Interest</th><th>Attitude</th><th>Teacher Remark</th><th>Action</th></tr></thead><tbody>'
+        + data.map(function(s){ return '<tr><td><strong>'+s.full_name+'</strong></td><td>'+(s.conduct||'—')+'</td><td>'+(s.interest||'—')+'</td><td>'+(s.attitude||'—')+'</td><td>'+(s.teacher_remark||'—')+'</td><td><button class="btn btn-info btn-sm" onclick="editConductTeacherModal('+s.id+',\''+s.full_name.replace(/'/g,"\\'")+'\')"><i class="fas fa-edit"></i></button></td></tr>'; }).join('')
+        + '</tbody></table>'
+      : '<div class="empty-state"><h4>No conduct records yet.</h4></div>';
   } catch(e){ toast(e.message,'error'); }
 }
 
