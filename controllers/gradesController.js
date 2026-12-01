@@ -102,7 +102,7 @@ exports.topStudents = async (req, res) => {
     FROM grades g JOIN students s ON g.student_id = s.id WHERE g.term=?`;
   const params = [term || 'Term 1'];
   if (cls) { sql += " AND g.class=?"; params.push(cls); }
-  sql += " GROUP BY g.student_id ORDER BY avg_score DESC LIMIT 10";
+  sql += " GROUP BY g.student_id ORDER BY avg_score DESC";
   const top = await query(sql, params);
   res.json(top);
 };
