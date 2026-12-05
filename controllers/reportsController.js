@@ -482,7 +482,7 @@ exports.classReport = async (req, res) => {
     const { class: cls } = req.params;
     const { term } = req.query;
     const termLabel = term || 'Term 1';
-    const students = query("SELECT * FROM students WHERE class=? AND status='active' ORDER BY full_name", [cls]);
+    const students = await query("SELECT * FROM students WHERE class=? AND status='active' ORDER BY full_name", [cls]);
     const SUBJECTS = ['Career Technology','Computing','Creative Arts and Design','English Language','French','Ghanaian Language','Integrated Science','Mathematics','Religious and Moral Education','Social Studies'];
 
     const doc = new PDFDocument({ margin: 50, size: 'A4', layout: 'landscape' });
