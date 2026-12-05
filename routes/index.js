@@ -78,6 +78,13 @@ router.get('/grades/class/:class/performance', authMiddleware, grades.classPerfo
 router.get('/grades/top-students', authMiddleware, grades.topStudents);
 
 // ── MOCK EXAM (Basic 9 only) ──
+router.get('/mock/available-numbers', authMiddleware, async (req, res) => {
+  try {
+    const { query } = require('../database');
+    const rows = await query('SELECT DISTINCT mock_number FROM mock_exam ORDER BY mock_number ASC');
+    res.json(rows.length ? rows : [{mock_number:1},{mock_number:2},{mock_number:3}]);
+  } catch(e) { res.json([{mock_number:1},{mock_number:2},{mock_number:3}]); }
+});
 router.get('/mock/list', authMiddleware, mockExam.getMockList);
 router.get('/mock/class', authMiddleware, mockExam.getClassResults);
 router.get('/mock/student/:student_id', authMiddleware, mockExam.getStudentResults);

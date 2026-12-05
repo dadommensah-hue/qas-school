@@ -1,4 +1,4 @@
-<!-- QAS v79e Class Report subject list by division -->
+<!-- QAS v79f Mock Report modal with mock number selection -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2919,6 +2919,39 @@ async function loadMockAnalytics() {
   }
 }
 
+async function openMockReportModal() {
+  // Detect available mock numbers from DB
+  let mockOptions = '';
+  try {
+    const avail = await get('/mock/available-numbers');
+    const nums = Array.isArray(avail) && avail.length ? avail.map(r => r.mock_number) : [1,2,3];
+    mockOptions = nums.map(n => `<option value="${n}">Mock ${n}</option>`).join('');
+  } catch(e) {
+    mockOptions = [1,2,3].map(n=>`<option value="${n}">Mock ${n}</option>`).join('');
+  }
+  openModal('Mock Exam Report', `
+    <div class="form-group"><label>Select Mock</label>
+      <select class="form-control" id="rpt_mock_num">${mockOptions}</select>
+    </div>
+    <div class="form-group"><label>Academic Year</label>
+      <select class="form-control" id="rpt_mock_year">
+        <option>2024/2025</option><option>2025/2026</option><option>2026/2027</option>
+      </select>
+    </div>`,
+  `<button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+   <button class="btn btn-warning" onclick="dlMockRpt()"><i class="fas fa-download"></i> Download PDF</button>`);
+}
+
+async function dlMockRpt() {
+  const mockNum = document.getElementById('rpt_mock_num')?.value || 1;
+  const academicYear = document.getElementById('rpt_mock_year')?.value || '2024/2025';
+  try {
+    const blob = await api(`/reports/mock/class?mock_number=${mockNum}&academic_year=${encodeURIComponent(academicYear)}`);
+    const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=`mock${mockNum}_exam_basic9.pdf`; a.click();
+    closeModal(); toast(`Mock ${mockNum} report downloaded!`, 'success');
+  } catch(e){ toast(e.message,'error'); }
+}
+
 async function downloadMockReport() {
   const mockNum = currentMockNumber || 1;
   try {
@@ -3167,7 +3200,7 @@ async function reports() {
         <p style="color:var(--text-muted);font-size:12px;">Full class performance summary by subject</p>
         <button class="btn btn-purple btn-sm" style="margin-top:10px;">Generate</button>
       </div></div>
-    <div class="card" style="cursor:pointer;" onclick="downloadMockReport()">
+    <div class="card" style="cursor:pointer;" onclick="openMockReportModal()">
       <div class="card-body" style="text-align:center;padding:28px;">
         <div style="font-size:36px;margin-bottom:10px;">🏆</div>
         <h3 style="font-size:14px;margin-bottom:6px;">Mock Exam Report</h3>
