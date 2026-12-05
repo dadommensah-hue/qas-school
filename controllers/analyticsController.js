@@ -141,3 +141,65 @@ exports.midtermSubjects = async (req, res) => {
     res.json({ subjects, gradeDistribution, termAvg, topStudents, atRisk, overallRow });
   } catch (e) { res.status(500).json({ error: e.message }); }
 };
+
+exports.endOfTermAnalysis = async (req, res) => {
+  try {
+    const term = req.query.term || 'Term 1';
+
+    // Top students (end-of-term grades)
+    const topStudents = await query(`SELECT s.full_name, s.class,
+      AVG(g.class_score + g.exam_score) as avg_score, COUNT(g.id) as subject_count
+      FROM students s JOIN grades g ON s.id=g.student_id
+      WHERE g.term=? GROUP BY s.id ORDER BY avg_score DESC LIMIT 10`, [term]);
+
+    // At-risk students (avg below 50)
+    const atRisk = await query(`SELECT s.full_name, s.class,
+      AVG(g.class_score + g.exam_score) as avg_score, COUNT(g.id) as subject_count
+      FROM students s JOIN grades g ON s.id=g.student_id
+      WHERE g.term=? GROUP BY s.id HAVING avg_score < 50 ORDER BY avg_score ASC LIMIT 10`, [term]);
+
+    // Division rankings — Lower Primary (Basic 1-3)
+    const lowerPrimary = await query(`SELECT s.full_name, s.class,
+      AVG(g.class_score + g.exam_score) as avg_score
+      FROM students s JOIN grades g ON s.id=g.student_id
+      WHERE g.term=? AND s.class IN ('Basic 1','Basic 2','Basic 3')
+      GROUP BY s.id ORDER BY avg_score DESC`, [term]);
+
+    // Division rankings — Upper Primary (Basic 4-6)
+    const upperPrimary = await query(`SELECT s.full_name, s.class,
+      AVG(g.class_score + g.exam_score) as avg_score
+      FROM students s JOIN grades g ON s.id=g.student_id
+      WHERE g.term=? AND s.class IN ('Basic 4','Basic 5','Basic 6')
+      GROUP BY s.id ORDER BY avg_score DESC`, [term]);
+
+    // Division rankings — JHS (Basic 7-8)
+    const jhs = await query(`SELECT s.full_name, s.class,
+      AVG(g.class_score + g.exam_score) as avg_score
+      FROM students s JOIN grades g ON s.id=g.student_id
+      WHERE g.term=? AND s.class IN ('Basic 7','Basic 8','Basic 9')
+      GROUP BY s.id ORDER BY avg_score DESC`, [term]);
+
+    res.json({ topStudents, atRisk, lowerPrimary, upperPrimary, jhs, term });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+};
+
+exports.midtermDivisionRankings = async (req, res) => {
+  try {
+    const lowerPrimary = await query(`SELECT s.full_name, s.class,
+      AVG(g.exam_score) as avg_score
+      FROM students s JOIN midterm_grades g ON s.id=g.student_id
+      WHERE s.class IN ('Basic 1','Basic 2','Basic 3')
+      GROUP BY s.id ORDER BY avg_score DESC`);
+    const upperPrimary = await query(`SELECT s.full_name, s.class,
+      AVG(g.exam_score) as avg_score
+      FROM students s JOIN midterm_grades g ON s.id=g.student_id
+      WHERE s.class IN ('Basic 4','Basic 5','Basic 6')
+      GROUP BY s.id ORDER BY avg_score DESC`);
+    const jhs = await query(`SELECT s.full_name, s.class,
+      AVG(g.exam_score) as avg_score
+      FROM students s JOIN midterm_grades g ON s.id=g.student_id
+      WHERE s.class IN ('Basic 7','Basic 8','Basic 9')
+      GROUP BY s.id ORDER BY avg_score DESC`);
+    res.json({ lowerPrimary, upperPrimary, jhs });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+};

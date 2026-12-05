@@ -1,4 +1,4 @@
-<!-- QAS v78 Show all student rankings in Top Students panel -->
+<!-- QAS v79 Analytics Engine v2.0: end-of-term analysis + division rankings -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1301,11 +1301,13 @@ function eventBadge(t){ return {exam:'danger',holiday:'success',meeting:'info',s
 async function analytics() {
   document.getElementById('pageContent').innerHTML = `<div class="loading-overlay"><div class="spinner"></div></div>`;
   try {
-    const [insights, subjects, mtData, termComp] = await Promise.all([
+    const [insights, subjects, mtData, termComp, eotData, mtDivData] = await Promise.all([
       get('/analytics/ai-insights'),
       get('/analytics/subjects'),
       get('/analytics/midterm-subjects'),
-      get('/analytics/term-comparison')
+      get('/analytics/term-comparison'),
+      get('/analytics/end-of-term'),
+      get('/analytics/midterm-divisions')
     ]);
 
     const subList = Array.isArray(subjects) ? subjects : [];
@@ -1327,6 +1329,16 @@ async function analytics() {
 
     const insightColors = { success:'#22c55e', warning:'#f59e0b', danger:'#ef4444', info:'#3b82f6' };
     const insList = Array.isArray(insights?.insights) ? insights.insights : [];
+    const eot = eotData || {};
+    const eotTop = Array.isArray(eot.topStudents) ? eot.topStudents : [];
+    const eotAtRisk = Array.isArray(eot.atRisk) ? eot.atRisk : [];
+    const eotLower = Array.isArray(eot.lowerPrimary) ? eot.lowerPrimary : [];
+    const eotUpper = Array.isArray(eot.upperPrimary) ? eot.upperPrimary : [];
+    const eotJHS = Array.isArray(eot.jhs) ? eot.jhs : [];
+    const mtDiv = mtDivData || {};
+    const mtDivLower = Array.isArray(mtDiv.lowerPrimary) ? mtDiv.lowerPrimary : [];
+    const mtDivUpper = Array.isArray(mtDiv.upperPrimary) ? mtDiv.upperPrimary : [];
+    const mtDivJHS = Array.isArray(mtDiv.jhs) ? mtDiv.jhs : [];
 
     const termBarColors = ['#3b82f6','#8b5cf6','#f59e0b'];
 
@@ -1397,7 +1409,7 @@ async function analytics() {
         <div class="aa-hdr-title">AI Analytics</div>
         <div class="aa-hdr-sub">Academic performance insights — end-of-term &amp; mid-term results.</div>
       </div>
-      <div class="aa-eng-pill"><span class="aa-pulse"></span>⚙ Analytics Engine</div>
+      <div class="aa-eng-pill"><span class="aa-pulse"></span>⚙ Analytics Engine <span style="background:#7c3aed;color:#fff;border-radius:99px;padding:1px 7px;font-size:10px;margin-left:4px;">v2.0</span></div>
     </div>
 
     <!-- ── AI Insight Cards ── -->
@@ -1495,6 +1507,86 @@ async function analytics() {
       </div>
     </div>
 
+    <!-- ── End-of-Term Top & At-Risk ── -->
+    <div class="aa-sec-hdr">
+      <span class="aa-sec-dot" style="background:#3b82f6;"></span>
+      End-of-Term Student Rankings
+    </div>
+    <div class="aa-row2">
+      <div class="aa-card">
+        <div class="aa-card-ttl">
+          <div class="aa-card-ico" style="background:#f0fdf4;">🏆</div>
+          End-of-Term Top Performers
+        </div>
+        <div id="aaEotTop"></div>
+      </div>
+      <div class="aa-card">
+        <div class="aa-card-ttl">
+          <div class="aa-card-ico" style="background:#fef2f2;">🚨</div>
+          End-of-Term At-Risk Students
+        </div>
+        <div id="aaEotAtRisk"></div>
+      </div>
+    </div>
+
+    <!-- ── Division Rankings (End-of-Term) ── -->
+    <div class="aa-sec-hdr">
+      <span class="aa-sec-dot" style="background:#0ea5e9;"></span>
+      Division Rankings — End of Term
+    </div>
+    <div class="aa-row3">
+      <div class="aa-card">
+        <div class="aa-card-ttl">
+          <div class="aa-card-ico" style="background:#ecfdf5;">🌱</div>
+          Lower Primary (Basic 1–3)
+        </div>
+        <div id="aaEotLower"></div>
+      </div>
+      <div class="aa-card">
+        <div class="aa-card-ttl">
+          <div class="aa-card-ico" style="background:#eff6ff;">📘</div>
+          Upper Primary (Basic 4–6)
+        </div>
+        <div id="aaEotUpper"></div>
+      </div>
+      <div class="aa-card">
+        <div class="aa-card-ttl">
+          <div class="aa-card-ico" style="background:#faf5ff;">🎓</div>
+          J.H.S (Basic 7–8)
+        </div>
+        <div id="aaEotJHS"></div>
+      </div>
+    </div>
+
+    <!-- ── Division Rankings (Mid-Term) ── -->
+    <div class="aa-sec-hdr">
+      <span class="aa-sec-dot" style="background:#8b5cf6;"></span>
+      Division Rankings — Mid-Term
+    </div>
+    <div class="aa-row3">
+      <div class="aa-card">
+        <div class="aa-card-ttl">
+          <div class="aa-card-ico" style="background:#ecfdf5;">🌱</div>
+          Lower Primary (Basic 1–3)
+        </div>
+        <div id="aaMtDivLower"></div>
+      </div>
+      <div class="aa-card">
+        <div class="aa-card-ttl">
+          <div class="aa-card-ico" style="background:#eff6ff;">📘</div>
+          Upper Primary (Basic 4–6)
+        </div>
+        <div id="aaMtDivUpper"></div>
+      </div>
+      <div class="aa-card">
+        <div class="aa-card-ttl">
+          <div class="aa-card-ico" style="background:#faf5ff;">🎓</div>
+          J.H.S (Basic 7–8)
+        </div>
+        <div id="aaMtDivJHS"></div>
+      </div>
+    </div>
+
     <!-- ── Term-on-Term comparison ── -->
     ${termList.length > 1 ? `
     <div class="aa-sec-hdr">
@@ -1569,6 +1661,50 @@ async function analytics() {
         </div>`).join('')
       : '<div style="text-align:center;color:#22c55e;padding:24px;font-size:13px;">✓ No students at risk — great performance!</div>';
     }
+
+    // ── Helper: render a ranked student list ──
+    function renderRankList(list, containerId, scoreColor, emptyMsg, outOf100) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const rankColors = ['#f59e0b','#9ca3af','#cd7c2b'];
+      const rankLabels = ['🥇','🥈','🥉'];
+      el.innerHTML = list.length ? list.map((s,i) => {
+        const avg = parseFloat(s.avg_score||0).toFixed(1);
+        const badge = rankLabels[i] || `#${i+1}`;
+        const badgeBg = rankColors[i] || '#3b82f6';
+        return `<div class="aa-stu-row">
+          <div class="aa-stu-av" style="background:${badgeBg};font-size:${i<3?'15px':'11px'}">${badge}</div>
+          <div><div class="aa-stu-name">${s.full_name}</div><div class="aa-stu-cls">${s.class}</div></div>
+          <div class="aa-stu-score" style="color:${scoreColor};">${avg}${outOf100?'%':'/100'}</div>
+        </div>`;
+      }).join('') : `<div style="text-align:center;color:#9ca3af;padding:24px;font-size:13px;">${emptyMsg}</div>`;
+    }
+
+    // ── End-of-term top students ──
+    renderRankList(eotTop, 'aaEotTop', '#22c55e', 'No end-of-term grades recorded.', false);
+
+    // ── End-of-term at-risk ──
+    const atRiskEl2 = document.getElementById('aaEotAtRisk');
+    if (atRiskEl2) {
+      const atColors2 = ['#ef4444','#f97316','#f59e0b','#84cc16','#22c55e'];
+      atRiskEl2.innerHTML = eotAtRisk.length ? eotAtRisk.map((s,i)=>`
+        <div class="aa-stu-row">
+          <div class="aa-stu-av" style="background:${atColors2[i]||'#ef4444'};">⚠</div>
+          <div><div class="aa-stu-name">${s.full_name}</div><div class="aa-stu-cls">${s.class}</div></div>
+          <div class="aa-stu-score" style="color:#ef4444;">${parseFloat(s.avg_score||0).toFixed(1)}/100</div>
+        </div>`).join('')
+      : '<div style="text-align:center;color:#22c55e;padding:24px;font-size:13px;">✓ No at-risk students — excellent performance!</div>';
+    }
+
+    // ── End-of-term division rankings ──
+    renderRankList(eotLower, 'aaEotLower', '#059669', 'No data for Lower Primary.', false);
+    renderRankList(eotUpper, 'aaEotUpper', '#2563eb', 'No data for Upper Primary.', false);
+    renderRankList(eotJHS,   'aaEotJHS',   '#7c3aed', 'No data for JHS.', false);
+
+    // ── Mid-term division rankings ──
+    renderRankList(mtDivLower, 'aaMtDivLower', '#059669', 'No mid-term data for Lower Primary.', true);
+    renderRankList(mtDivUpper, 'aaMtDivUpper', '#2563eb', 'No mid-term data for Upper Primary.', true);
+    renderRankList(mtDivJHS,   'aaMtDivJHS',   '#7c3aed', 'No mid-term data for JHS.', true);
 
     setTimeout(() => {
       try {

@@ -116,6 +116,8 @@ router.get('/analytics/ai-insights', authMiddleware, analytics.aiInsights);
 router.get('/analytics/subjects', authMiddleware, analytics.subjectAnalysis);
 router.get('/analytics/term-comparison', authMiddleware, analytics.termComparison);
 router.get('/analytics/midterm-subjects', authMiddleware, analytics.midtermSubjects);
+router.get('/analytics/end-of-term', authMiddleware, analytics.endOfTermAnalysis);
+router.get('/analytics/midterm-divisions', authMiddleware, analytics.midtermDivisionRankings);
 
 // ── REPORTS ──
 router.get('/reports/student/:id', authMiddleware, reports.studentReport);
