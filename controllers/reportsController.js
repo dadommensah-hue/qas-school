@@ -499,40 +499,44 @@ exports.classReport = async (req, res) => {
       .text(`CLASS PERFORMANCE REPORT – ${cls} | ${termLabel}`, { align: 'center' });
     doc.moveDown(0.5);
 
-    const colW = 55;
+    const nameColW = 165;
+    const colW = 44;
+    const startX = 50;
+    const subjStartX = startX + nameColW + 5;
+    const totalW = 740;
     const hY = doc.y;
-    doc.rect(50, hY, 740, 18).fill('#1e3a5f');
+    doc.rect(startX, hY, totalW, 18).fill('#1e3a5f');
     doc.fillColor('#fff').fontSize(7.5).font('Helvetica-Bold');
-    doc.text('Student', 52, hY+4, { width: 120 });
-    SUBJECTS.forEach((s,i) => doc.text(s.split(' ')[0].substring(0,7), 175+i*colW, hY+4, { width: colW-2 }));
-    doc.text('Avg', 175+SUBJECTS.length*colW+2, hY+4);
-    doc.text('Grade', 175+SUBJECTS.length*colW+32, hY+4);
+    doc.text('Student', startX+2, hY+4, { width: nameColW, lineBreak: false });
+    SUBJECTS.forEach((s,i) => doc.text(s.split(' ')[0].substring(0,7), subjStartX+i*colW, hY+4, { width: colW-2, lineBreak: false }));
+    doc.text('Avg', subjStartX+SUBJECTS.length*colW+2, hY+4, { lineBreak: false });
+    doc.text('Grade', subjStartX+SUBJECTS.length*colW+28, hY+4, { lineBreak: false });
 
     let ry = hY + 18;
     for (let idx = 0; idx < students.length; idx++) {
       const st = students[idx];
       const grades = await query("SELECT subject,class_score,exam_score,grade FROM grades WHERE student_id=? AND term=?", [st.id, termLabel]);
       const gMap = {}; (Array.isArray(grades)?grades:[]).forEach(g => { gMap[g.subject] = g; });
-      doc.rect(50, ry, 740, 15).fill(idx%2===0?'#fff':'#f8fafc');
+      doc.rect(startX, ry, totalW, 15).fill(idx%2===0?'#fff':'#f8fafc');
       doc.fillColor('#374151').fontSize(7.5).font('Helvetica');
-      doc.text(st.full_name, 52, ry+3, { width: 120 });
+      doc.text(st.full_name, startX+2, ry+3, { width: nameColW, lineBreak: false });
       let tot = 0;
       SUBJECTS.forEach((subj, si) => {
         const g = gMap[subj];
         const t = g ? parseFloat(g.class_score||0)+parseFloat(g.exam_score||0) : 0;
         tot += t;
-        doc.text(g ? t.toFixed(0) : '—', 175+si*colW, ry+3, { width: colW-2 });
+        doc.text(g ? t.toFixed(0) : '—', subjStartX+si*colW, ry+3, { width: colW-2, lineBreak: false });
       });
       const avg = (tot/SUBJECTS.length).toFixed(1);
       const gr = gradeFromScore(parseFloat(avg));
-      doc.text(avg, 175+SUBJECTS.length*colW+2, ry+3);
-      doc.fillColor(gradeColor(gr)).font('Helvetica-Bold').text(gr, 175+SUBJECTS.length*colW+32, ry+3);
+      doc.text(avg, subjStartX+SUBJECTS.length*colW+2, ry+3, { lineBreak: false });
+      doc.fillColor(gradeColor(gr)).font('Helvetica-Bold').text(gr, subjStartX+SUBJECTS.length*colW+28, ry+3, { lineBreak: false });
       ry += 15;
       if (ry > 510) { doc.addPage({ layout:'landscape' }); ry = 50; }
     }
 
     doc.fillColor('#9ca3af').fontSize(7)
-      .text(`Generated: ${new Date().toLocaleDateString('en-GH')} | ${SCHOOL_NAME}`, 50, ry+15, { align:'center', width:740 });
+      .text(`Generated: ${new Date().toLocaleDateString('en-GH')} | ${SCHOOL_NAME}`, startX, ry+15, { align:'center', width:totalW });
     doc.end();
   } catch (e) {
     if (!res.headersSent) res.status(500).json({ error: e.message });
