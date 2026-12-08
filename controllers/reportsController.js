@@ -223,26 +223,25 @@ exports.studentReport = async (req, res) => {
     ];
     const colW = W/2 - 16;
 
-    // Pre-calculate row heights dynamically based on text wrapping
+    // Use PDFKit's accurate heightOfString for exact text measurement
     function textHeight(text, fontSize, width) {
-      if (!text) return 14;
+      if (!text) return fontSize + 3;
       doc.fontSize(fontSize).font('Helvetica-Bold');
-      const approxCharsPerLine = Math.floor(width / (fontSize * 0.55));
-      const lines = Math.ceil(text.length / approxCharsPerLine) || 1;
-      return lines * (fontSize + 3);
+      return doc.heightOfString(text.toUpperCase(), { width, lineGap: 2 });
     }
 
     // Row 0: CONDUCT (left) + INTEREST (right)
+    // 28 = label (9px) + gap + value start; +20 = top/bottom padding
     const r0LeftH  = textHeight(conductItems[0].value, 10, colW);
     const r0RightH = textHeight(conductItems[1].value, 10, colW);
-    const r0H = Math.max(r0LeftH, r0RightH, 28) + 20;
+    const r0H = Math.max(r0LeftH, r0RightH, 14) + 28;
 
     // Row 1: ATTITUDE (left) + REMARK (right)
     const r1LeftH  = textHeight(conductItems[2].value, 10, colW);
     const r1RightH = textHeight(conductItems[3].value, 10, colW);
-    const r1H = Math.max(r1LeftH, r1RightH, 28) + 20;
+    const r1H = Math.max(r1LeftH, r1RightH, 14) + 28;
 
-    const boxH = r0H + r1H + 8;
+    const boxH = r0H + r1H + 12;
     doc.rect(M, y, W, boxH).fillAndStroke('#f8fafc','#e2e8f0');
 
     // Draw row 0
