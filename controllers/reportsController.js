@@ -562,7 +562,18 @@ exports.mockStudentReport = async (req, res) => {
     const avg = allSorted.length ? (allSorted.reduce((t,s)=>t+(parseFloat(s.score)||0),0)/allSorted.length).toFixed(1) : '0.0';
 
     // Get class position
-    const classResults = await query(`SELECT s.id, SUM(CASE WHEN m.subject IN ('English Language','Mathematics','Integrated Science','Social Studies') AND ranked_core.rn<=4 THEN grade_val ELSE 0 END) as agg FROM students s INNER JOIN mock_exam m ON s.id=m.student_id WHERE s.class='Basic 9' AND s.status='active' AND m.mock_number=? GROUP BY s.id ORDER BY agg ASC`, [mock_number]).catch(()=>[]);
+    // Rank by BECE aggregate (best 4 core + best 2 electives; lower is better), computed in JS
+    const allMock = await query(`SELECT m.student_id, m.subject, m.score FROM mock_exam m INNER JOIN students s ON s.id=m.student_id WHERE s.class='Basic 9' AND s.status='active' AND m.mock_number=?`, [mock_number]).catch(()=>[]);
+    const byStudent = {};
+    (Array.isArray(allMock) ? allMock : []).forEach(r => {
+      (byStudent[r.student_id] = byStudent[r.student_id] || []).push({ subject: r.subject, grade: beceGrade(parseFloat(r.score)||0) });
+    });
+    const classResults = Object.entries(byStudent).map(([sid, rows]) => {
+      const byPts = (a,b) => gradePoints(a.grade)-gradePoints(b.grade);
+      const c = rows.filter(x => CORE.includes(x.subject)).sort(byPts).slice(0,4);
+      const e = rows.filter(x => !CORE.includes(x.subject)).sort(byPts).slice(0,2);
+      return { id: sid, agg: [...c,...e].reduce((t,x)=>t+gradePoints(x.grade),0) };
+    }).sort((a,b)=>a.agg-b.agg);
     const posIdx = Array.isArray(classResults) ? classResults.findIndex(r=>String(r.id)===String(id)) : -1;
     const position = posIdx >= 0 ? posIdx+1 : '—';
     const totalStudents = Array.isArray(classResults) ? classResults.length : '—';

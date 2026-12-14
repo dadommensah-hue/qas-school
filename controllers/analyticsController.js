@@ -176,7 +176,7 @@ exports.endOfTermAnalysis = async (req, res) => {
     const jhs = await query(`SELECT s.full_name, s.class,
       AVG(g.class_score + g.exam_score) as avg_score
       FROM students s JOIN grades g ON s.id=g.student_id
-      WHERE g.term=? AND s.class IN ('Basic 7','Basic 8','Basic 9')
+      WHERE g.term=? AND s.class IN ('Basic 7','Basic 8')
       GROUP BY s.id ORDER BY avg_score DESC`, [term]);
 
     res.json({ topStudents, atRisk, lowerPrimary, upperPrimary, jhs, term });
@@ -198,7 +198,7 @@ exports.midtermDivisionRankings = async (req, res) => {
     const jhs = await query(`SELECT s.full_name, s.class,
       AVG(g.exam_score) as avg_score
       FROM students s JOIN midterm_grades g ON s.id=g.student_id
-      WHERE s.class IN ('Basic 7','Basic 8','Basic 9')
+      WHERE s.class IN ('Basic 7','Basic 8')
       GROUP BY s.id ORDER BY avg_score DESC`);
     res.json({ lowerPrimary, upperPrimary, jhs });
   } catch (e) { res.status(500).json({ error: e.message }); }

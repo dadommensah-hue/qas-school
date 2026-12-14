@@ -74,7 +74,8 @@ exports.getStudentReport = async (req, res) => {
     [student.class, term || 'Term 1']);
   const pos = classStudents.findIndex(s => s.id == id);
   const position = pos >= 0 ? pos + 1 : null;
-  const totalEnrollment = await get("SELECT COUNT(*) as count FROM students WHERE class=? AND status='active'", [student.class])?.count;
+  const enrollRow = await get("SELECT COUNT(*) as count FROM students WHERE class=? AND status='active'", [student.class]);
+  const totalEnrollment = enrollRow?.count;
 
   res.json({ student, grades, attendance, average, overallGrade, position, totalEnrollment });
 };
