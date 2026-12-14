@@ -103,8 +103,11 @@ exports.subjectAnalysis = async (req, res) => {
   try {
     const subjects = await query(`SELECT subject,
       AVG(class_score+exam_score) as avg_total,
-      COUNT(CASE WHEN grade='A' THEN 1 END) as grade_a,
-      COUNT(CASE WHEN grade='F' THEN 1 END) as grade_f,
+      COUNT(CASE WHEN (class_score+exam_score)>=80 THEN 1 END) as grade_a,
+      COUNT(CASE WHEN (class_score+exam_score)>=70 AND (class_score+exam_score)<80 THEN 1 END) as grade_b,
+      COUNT(CASE WHEN (class_score+exam_score)>=60 AND (class_score+exam_score)<70 THEN 1 END) as grade_c,
+      COUNT(CASE WHEN (class_score+exam_score)>=50 AND (class_score+exam_score)<60 THEN 1 END) as grade_d,
+      COUNT(CASE WHEN (class_score+exam_score)<50 THEN 1 END) as grade_f,
       COUNT(*) as total_students
       FROM grades WHERE term='Term 1' GROUP BY subject ORDER BY subject`);
     res.json(subjects);
