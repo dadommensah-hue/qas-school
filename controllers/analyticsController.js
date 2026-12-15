@@ -12,17 +12,36 @@ exports.dashboard = async (req, res) => {
     const upcomingEvents = await query("SELECT * FROM events WHERE event_date >= ? ORDER BY event_date LIMIT 5", [today]);
     const _sms = await get("SELECT COUNT(*) as count FROM sms_logs WHERE date(sent_at) = ?", [today]); const recentSMS = parseInt(String(_sms?.count||0)) || 0;
     const byClass = await query("SELECT class, COUNT(*) as count FROM students WHERE status='active' GROUP BY class ORDER BY class");
-    const gradeDistribution = await query("SELECT grade, COUNT(*) as count FROM grades WHERE term='Term 1' GROUP BY grade ORDER BY grade");
+    const gradeDistribution = await query(`SELECT CASE WHEN (class_score+exam_score)>=80 THEN 'A' WHEN (class_score+exam_score)>=70 THEN 'B'
+      WHEN (class_score+exam_score)>=60 THEN 'C' WHEN (class_score+exam_score)>=50 THEN 'D' ELSE 'F' END as grade, COUNT(*) as count
+      FROM grades WHERE term='Term 1' GROUP BY 1 ORDER BY 1`);
     const weeklyAttendance = await query(`SELECT date,
       COUNT(CASE WHEN status='present' THEN 1 END) as present, COUNT(*) as total
       FROM attendance WHERE date >= date('now','-7 days') GROUP BY date ORDER BY date`);
+
+    // ── Added for the redesigned dashboard (all values come from existing tables) ──
+    const safe = async (fn, fb) => { try { return await fn(); } catch (e) { return fb; } };
+    const totalClasses = Array.isArray(byClass) ? byClass.length : 0;
+    const recentStudents = await safe(() => query("SELECT full_name, class, student_id, student_type, created_at FROM students WHERE status='active' ORDER BY created_at DESC, id DESC LIMIT 6"), []);
+    const latestTermRow = await safe(() => get("SELECT term, academic_year FROM grades ORDER BY created_at DESC, id DESC LIMIT 1"), null);
+    const stuYearRow = await safe(() => get("SELECT academic_year FROM students WHERE status='active' ORDER BY created_at DESC LIMIT 1"), null);
+    const academicYear = latestTermRow?.academic_year || stuYearRow?.academic_year || '';
+    const currentTerm = latestTermRow?.term || 'Term 1';
+    const actGrades = await safe(() => query("SELECT class, subject, term, COUNT(*) as n, MAX(created_at) as at FROM grades GROUP BY class, subject, term, date(created_at) ORDER BY at DESC LIMIT 5"), []);
+    const actSms = await safe(() => query("SELECT sms_type, COUNT(*) as n, MAX(sent_at) as at FROM sms_logs GROUP BY sms_type, date(sent_at) ORDER BY at DESC LIMIT 3"), []);
+    const recentActivities = [
+      ...recentStudents.slice(0,4).map(r => ({ type:'student', text:`${r.full_name} registered in ${r.class}`, at:r.created_at })),
+      ...actGrades.map(r => ({ type:'grades', text:`${r.n} ${r.subject} score${r.n==1?'':'s'} recorded for ${r.class} (${r.term})`, at:r.at })),
+      ...actSms.map(r => ({ type:'sms', text:`${r.n} ${r.sms_type||'SMS'} message${r.n==1?'':'s'} sent`, at:r.at }))
+    ].filter(a => a.at).sort((a,b) => String(b.at).localeCompare(String(a.at))).slice(0,8);
 
     res.json({
       totalStudents, boardingStudents, dayStudents, totalTeachers,
       todayAttendance,
       attendanceRate: todayAttendance.total ? ((todayAttendance.present/todayAttendance.total)*100).toFixed(1) : 0,
       avgScore: avgScore ? parseFloat(avgScore).toFixed(1) : 0,
-      upcomingEvents, recentSMS, byClass, gradeDistribution, weeklyAttendance
+      upcomingEvents, recentSMS, byClass, gradeDistribution, weeklyAttendance,
+      totalClasses, recentStudents, recentActivities, academicYear, currentTerm
     });
   } catch (e) { res.status(500).json({ error: e.message }); }
 };

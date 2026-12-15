@@ -1,4 +1,4 @@
-<!-- QAS v85 Login photo brightened -->
+<!-- QAS v86 Design system (brand palette, tokens) + redesigned admin dashboard -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,21 +13,29 @@
 /* ══════════════════════════════════════════
    QAS 2026 — DESIGN SYSTEM
 ══════════════════════════════════════════ */
-:root{
-  --navy:#0a1628;--navy-2:#0f2040;--navy-3:#162952;--navy-4:#1e3a6e;
-  --gold:#c9982a;--gold-2:#e0b040;--gold-3:#f5cc60;--gold-4:#fff0b3;
+  :root{
+  /* Brand palette (QAS design system) */
+  --navy:#14243A;--navy-2:#1B3150;--navy-3:#245B99;--navy-4:#2F6DB3;
+  --royal:#245B99;--royal-soft:#E6EEF8;
+  --gold:#D4AF37;--gold-2:#DFBE55;--gold-3:#EBD27F;--gold-4:#FAF1CF;
   --emerald:#0d9488;--sky:#0ea5e9;--rose:#f43f5e;--violet:#7c3aed;
-  --bg:#edf1f9;--surface:#ffffff;--surface-2:#f6f8fc;
-  --text:#0f1e35;--text-2:#3d5275;--text-3:#7a90b0;
-  --border:rgba(15,32,64,.09);--border-2:rgba(15,32,64,.05);
-  --gold-glow:0 0 24px rgba(201,152,42,.35);
-  --card-shadow:0 2px 8px rgba(10,22,40,.06),0 8px 32px rgba(10,22,40,.08);
-  --card-shadow-hover:0 4px 16px rgba(10,22,40,.10),0 16px 48px rgba(10,22,40,.14);
-  --modal-shadow:0 24px 80px rgba(10,22,40,.30),0 8px 24px rgba(10,22,40,.20);
-  --r:14px;--r-lg:20px;--r-xl:28px;
+  --bg:#F4F6F9;--surface:#FFFFFF;--surface-1:#FFFFFF;--surface-2:#F8FAFC;
+  --text:#202B3C;--text-2:#44546B;--text-3:#7B8798;
+  --text-primary:#202B3C;--text-secondary:#44546B;--text-muted:#7B8798;
+  --primary:#245B99;--primary-light:#E6EEF8;
+  --success:#1F8A5B;--bg-success:#E8F5EE;--text-success:#17694A;--border-success:#BFE3D0;
+  --warning:#B7791F;--bg-warning:#FDF3DC;--text-warning:#8A5A0B;--border-warning:#F0D9A0;
+  --danger:#C0392B;--bg-danger:#FBEAE8;--text-danger:#9B2C20;--border-danger:#F1C4BE;
+  --purple:#6D4FC2;
+  --border:rgba(20,36,58,.09);--border-2:rgba(20,36,58,.05);
+  --gold-glow:0 0 24px rgba(212,175,55,.30);
+  --card-shadow:0 1px 3px rgba(20,36,58,.06),0 6px 20px rgba(20,36,58,.06);
+  --card-shadow-hover:0 2px 6px rgba(20,36,58,.08),0 12px 32px rgba(20,36,58,.10);
+  --modal-shadow:0 24px 80px rgba(20,36,58,.30),0 8px 24px rgba(20,36,58,.20);
+  --r:12px;--r-lg:16px;--r-xl:24px;
   --sidebar-w:268px;
   --topbar-h:64px;
-  --transition:.22s cubic-bezier(.4,0,.2,1);
+  --transition:.2s cubic-bezier(.4,0,.2,1);
 }
 
 /* RESET */
@@ -48,6 +56,48 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 @keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
 @keyframes scaleIn{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:scale(1);}}
 
+
+/* ── DASHBOARD COMPONENTS ── */
+.qd-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.qd-head h2{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-.4px;margin:0;}
+.qd-head p{color:var(--text-3);font-size:13px;margin-top:2px;}
+.qd-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.qd-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:#fff;
+  border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text-2);box-shadow:var(--card-shadow);}
+.qd-chip i{color:var(--gold);}
+.qd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px;}
+.qd-kpi{background:#fff;border-radius:var(--r-lg);padding:18px;box-shadow:var(--card-shadow);border:1px solid var(--border-2);
+  display:flex;gap:14px;align-items:center;transition:box-shadow var(--transition),transform var(--transition);}
+.qd-kpi:hover{box-shadow:var(--card-shadow-hover);transform:translateY(-2px);}
+.qd-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;
+  background:var(--royal-soft);color:var(--royal);}
+.qd-ico.gold{background:var(--gold-4);color:#8A6D0B;}
+.qd-ico.navy{background:#E4E9F0;color:var(--navy);}
+.qd-val{font-size:26px;font-weight:800;color:var(--navy);line-height:1.1;letter-spacing:-.5px;}
+.qd-lbl{font-size:12px;font-weight:700;color:var(--text-2);margin-top:3px;}
+.qd-sub{font-size:11px;color:var(--text-3);margin-top:1px;}
+.qd-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px;}
+.qd-act{display:flex;align-items:center;gap:10px;padding:13px 15px;border-radius:var(--r);background:var(--navy);color:#fff;
+  border:none;cursor:pointer;font:600 13px 'Inter',system-ui,sans-serif;text-align:left;transition:background var(--transition),transform var(--transition);}
+.qd-act i{color:var(--gold);font-size:15px;width:18px;text-align:center;}
+.qd-act:hover{background:var(--navy-3);transform:translateY(-1px);}
+.qd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.qd-card{background:#fff;border-radius:var(--r-lg);padding:20px;box-shadow:var(--card-shadow);border:1px solid var(--border-2);}
+.qd-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.qd-title span{display:flex;align-items:center;gap:9px;}
+.qd-title i{color:var(--royal);}
+.qd-chart{position:relative;height:230px;}
+.qd-list{display:flex;flex-direction:column;}
+.qd-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-2);}
+.qd-row:last-child{border-bottom:none;}
+.qd-av{width:36px;height:36px;border-radius:50%;background:var(--royal-soft);color:var(--royal);display:flex;align-items:center;
+  justify-content:center;font-weight:700;font-size:13px;flex:none;}
+.qd-rt{flex:1;min-width:0;}
+.qd-rt b{display:block;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qd-rt small{font-size:11px;color:var(--text-3);}
+.qd-tag{font-size:10px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--royal-soft);color:var(--royal);flex:none;}
+.qd-empty{text-align:center;padding:26px 10px;color:var(--text-3);font-size:13px;}
+@media(max-width:900px){.qd-grid2{grid-template-columns:1fr;}}
 /* ══════════════════════════════════════════
    LOGIN PAGE
 ══════════════════════════════════════════ */
@@ -1212,109 +1262,122 @@ async function dashboard() {
   try {
     const d = await get('/analytics/dashboard');
     if (!d) return;
+    const esc = v => String(v==null?'':v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const ts = d.totalStudents||0, bs = d.boardingStudents||0, ds = d.dayStudents||0, tt = d.totalTeachers||0;
     const ar = d.attendanceRate||0, tp = d.todayAttendance?.present||0, tot = d.todayAttendance?.total||0, avg = d.avgScore||0;
+    const tc = d.totalClasses||0;
+    const when = v => { const t = new Date(String(v).replace(' ','T')+(String(v).includes('Z')?'':'Z')); return isNaN(t) ? '' : t.toLocaleDateString('en-GH',{day:'numeric',month:'short'})+' · '+t.toLocaleTimeString('en-GH',{hour:'2-digit',minute:'2-digit'}); };
+    const actIcon = { student:'fa-user-plus', grades:'fa-pen-to-square', sms:'fa-comment-sms' };
+    const hr = new Date().getHours(); const greet = hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+    const kpi = (ico,cls,val,lbl,sub) => `<div class="qd-kpi"><div class="qd-ico ${cls}"><i class="fas ${ico}"></i></div><div><div class="qd-val">${val}</div><div class="qd-lbl">${lbl}</div><div class="qd-sub">${sub}</div></div></div>`;
+    const act = (ico,lbl,page) => `<button class="qd-act" onclick="showPage('${page}')"><i class="fas ${ico}"></i>${lbl}</button>`;
+
     document.getElementById('pageContent').innerHTML = `
-    <style>
-      .dash3d-card{border-radius:20px;padding:22px;color:#fff;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);transition:transform .2s,box-shadow .2s;cursor:default;}
-      .dash3d-card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 18px 40px rgba(0,0,0,.22);}
-      .dash3d-card::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:rgba(255,255,255,.1);border-radius:50%;}
-      .dash3d-card::after{content:'';position:absolute;bottom:-20px;right:20px;width:60px;height:60px;background:rgba(255,255,255,.07);border-radius:50%;}
-      .dash3d-val{font-size:36px;font-weight:800;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.2);}
-      .dash3d-label{font-size:13px;font-weight:700;margin-top:6px;opacity:.95;}
-      .dash3d-sub{font-size:11px;opacity:.72;margin-top:2px;}
-      .chart3d-card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 4px 24px rgba(0,0,0,.08);transition:box-shadow .2s;}
-      .chart3d-card:hover{box-shadow:0 8px 32px rgba(0,0,0,.14);}
-      .chart3d-title{font-size:14px;font-weight:700;color:#1e3a5f;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
-      .chart3d-icon{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;}
-    </style>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;">
-      <div class="dash3d-card" style="background:linear-gradient(135deg,#1e40af,#3b82f6);">
-        <div class="dash3d-val">${ts}</div><div class="dash3d-label">Total Students</div><div class="dash3d-sub">Active Enrolment</div>
-        <div style="position:absolute;right:18px;top:18px;opacity:.3;font-size:40px;">👨‍🎓</div>
-      </div>
-      <div class="dash3d-card" style="background:linear-gradient(135deg,#0e7490,#22d3ee);">
-        <div class="dash3d-val">${bs}</div><div class="dash3d-label">Boarding Students</div><div class="dash3d-sub">Currently in residence</div>
-        <div style="position:absolute;right:18px;top:18px;opacity:.3;font-size:40px;">🏠</div>
-      </div>
-      <div class="dash3d-card" style="background:linear-gradient(135deg,#b45309,#f59e0b);">
-        <div class="dash3d-val">${ds}</div><div class="dash3d-label">Day Students</div><div class="dash3d-sub">Day attendance</div>
-        <div style="position:absolute;right:18px;top:18px;opacity:.3;font-size:40px;">🚶</div>
-      </div>
-      <div class="dash3d-card" style="background:linear-gradient(135deg,#166534,#22c55e);">
-        <div class="dash3d-val">${tt}</div><div class="dash3d-label">Total Teachers</div><div class="dash3d-sub">Active staff</div>
-        <div style="position:absolute;right:18px;top:18px;opacity:.3;font-size:40px;">👩‍🏫</div>
-      </div>
-      <div class="dash3d-card" style="background:linear-gradient(135deg,#5b21b6,#a78bfa);">
-        <div class="dash3d-val">${ar}%</div><div class="dash3d-label">Today's Attendance</div><div class="dash3d-sub">${tp}/${tot} present</div>
-        <div style="position:absolute;right:18px;top:18px;opacity:.3;font-size:40px;">✅</div>
-      </div>
-      <div class="dash3d-card" style="background:linear-gradient(135deg,#9d174d,#ec4899);">
-        <div class="dash3d-val">${avg}%</div><div class="dash3d-label">Average Score (T1)</div><div class="dash3d-sub">Academic performance</div>
-        <div style="position:absolute;right:18px;top:18px;opacity:.3;font-size:40px;">📈</div>
+    <div class="qd-head">
+      <div><h2>${greet}, ${esc((USER&&(USER.full_name||USER.username))||'Administrator')}</h2><p>Here is how the school is doing today.</p></div>
+      <div class="qd-chips">
+        ${d.academicYear?`<span class="qd-chip"><i class="fas fa-calendar-alt"></i>Academic Year ${esc(d.academicYear)}</span>`:''}
+        <span class="qd-chip"><i class="fas fa-layer-group"></i>${esc(d.currentTerm||'Term 1')}</span>
+        <span class="qd-chip"><i class="fas fa-clock"></i>${new Date().toLocaleDateString('en-GH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
-      <div class="chart3d-card">
-        <div class="chart3d-title"><span class="chart3d-icon" style="background:#eff6ff;">📊</span>Weekly Attendance</div>
-        <div style="position:relative;height:220px;"><canvas id="attChart"></canvas></div>
+
+    <div class="qd-kpis">
+      ${kpi('fa-user-graduate','',ts,'Total Students','Active enrolment')}
+      ${kpi('fa-chalkboard-teacher','navy',tt,'Total Teachers','Active staff')}
+      ${kpi('fa-school','gold',tc,'Total Classes','Classes with students')}
+      ${kpi('fa-clipboard-check','',tot?ar+'%':'—',"Today's Attendance",tot?`${tp} of ${tot} present`:'Not yet taken today')}
+      ${kpi('fa-chart-line','gold',avg?avg+'%':'—','Average Score (Term 1)','Class + exam')}
+      ${kpi('fa-bed','navy',`${bs} / ${ds}`,'Boarding / Day','Student types')}
+    </div>
+
+    <div class="qd-actions">
+      ${act('fa-user-plus','Add Student','students')}
+      ${act('fa-pen-to-square','Enter Grades','grades')}
+      ${act('fa-calendar-check','Take Attendance','attendance')}
+      ${act('fa-file-pdf','Reports','reports')}
+      ${act('fa-brain','AI Analytics','analytics')}
+      ${act('fa-calendar','Calendar','calendar')}
+    </div>
+
+    <div class="qd-grid2">
+      <div class="qd-card"><div class="qd-title"><span><i class="fas fa-chart-area"></i>Weekly Attendance</span></div>
+        <div class="qd-chart"><canvas id="attChart"></canvas></div></div>
+      <div class="qd-card"><div class="qd-title"><span><i class="fas fa-school"></i>Enrolment by Class</span></div>
+        <div class="qd-chart"><canvas id="classChart"></canvas></div></div>
+    </div>
+    <div class="qd-grid2">
+      <div class="qd-card"><div class="qd-title"><span><i class="fas fa-chart-pie"></i>Grade Distribution (Term 1)</span></div>
+        <div class="qd-chart"><canvas id="gradeChart"></canvas></div></div>
+      <div class="qd-card"><div class="qd-title"><span><i class="fas fa-bed"></i>Boarding vs Day Students</span></div>
+        <div class="qd-chart"><canvas id="boardingChart"></canvas></div></div>
+    </div>
+
+    <div class="qd-grid2">
+      <div class="qd-card">
+        <div class="qd-title"><span><i class="fas fa-user-plus"></i>Recent Registrations</span>
+          <button class="btn btn-outline btn-sm" onclick="showPage('students')">View all</button></div>
+        <div class="qd-list">${(d.recentStudents||[]).map(s=>`
+          <div class="qd-row"><div class="qd-av">${esc((s.full_name||'?')[0])}</div>
+            <div class="qd-rt"><b>${esc(s.full_name)}</b><small>${esc(s.class)} · ${esc(s.student_id)}</small></div>
+            <span class="qd-tag">${esc(s.student_type==='boarding'?'Boarding':'Day')}</span></div>`).join('')
+          ||'<div class="qd-empty">No students registered yet</div>'}</div>
       </div>
-      <div class="chart3d-card">
-        <div class="chart3d-title"><span class="chart3d-icon" style="background:#f0fdf4;">🏫</span>Enrolment by Class</div>
-        <div style="position:relative;height:220px;"><canvas id="classChart"></canvas></div>
+      <div class="qd-card">
+        <div class="qd-title"><span><i class="fas fa-bolt"></i>Recent Activity</span></div>
+        <div class="qd-list">${(d.recentActivities||[]).map(a=>`
+          <div class="qd-row"><div class="qd-av"><i class="fas ${actIcon[a.type]||'fa-circle'}" style="font-size:13px;"></i></div>
+            <div class="qd-rt"><b style="white-space:normal;">${esc(a.text)}</b><small>${esc(when(a.at))}</small></div></div>`).join('')
+          ||'<div class="qd-empty">No recent activity</div>'}</div>
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
-      <div class="chart3d-card">
-        <div class="chart3d-title"><span class="chart3d-icon" style="background:#faf5ff;">📈</span>Grade Distribution</div>
-        <div style="position:relative;height:220px;"><canvas id="gradeChart"></canvas></div>
-      </div>
-      <div class="chart3d-card">
-        <div class="chart3d-title"><span class="chart3d-icon" style="background:#fff7ed;">🎓</span>Boarding vs Day Students</div>
-        <div style="position:relative;height:220px;"><canvas id="boardingChart"></canvas></div>
-      </div>
-    </div>
-    <div class="chart3d-card">
-      <div class="chart3d-title" style="justify-content:space-between;">
-        <span style="display:flex;align-items:center;gap:8px;"><span class="chart3d-icon" style="background:#eff6ff;">📅</span> Upcoming Events</span>
-        <button class="btn btn-primary btn-sm" onclick="showPage('calendar')"><i class="fas fa-calendar"></i> All Events</button>
-      </div>
-      ${(d.upcomingEvents||[]).map(e=>`
-      <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#f0f9ff,#fff);margin-bottom:8px;border-left:4px solid #2563eb;box-shadow:0 2px 8px rgba(0,0,0,.04);">
-        <div style="width:40px;height:40px;background:#eff6ff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;">${eventIcon(e.event_type)}</div>
-        <div style="flex:1;"><div style="font-weight:600;font-size:13px;color:#1e3a5f;">${e.title}</div>
-        <div style="font-size:11px;color:#6b7280;">${new Date(e.event_date).toLocaleDateString('en-GH',{day:'numeric',month:'short',year:'numeric'})}</div></div>
-      </div>`).join('')||'<div style="text-align:center;padding:20px;color:#9ca3af;"><i class="fas fa-calendar" style="font-size:24px;display:block;margin-bottom:8px;"></i>No upcoming events</div>'}
+
+    <div class="qd-card">
+      <div class="qd-title"><span><i class="fas fa-calendar-alt"></i>Upcoming Events</span>
+        <button class="btn btn-outline btn-sm" onclick="showPage('calendar')">All events</button></div>
+      <div class="qd-list">${(d.upcomingEvents||[]).map(e=>`
+        <div class="qd-row"><div class="qd-av" style="font-size:16px;">${eventIcon(e.event_type)}</div>
+          <div class="qd-rt"><b>${esc(e.title)}</b><small>${new Date(e.event_date).toLocaleDateString('en-GH',{day:'numeric',month:'short',year:'numeric'})}</small></div></div>`).join('')
+        ||'<div class="qd-empty"><i class="fas fa-calendar" style="font-size:22px;display:block;margin-bottom:8px;"></i>No upcoming events</div>'}</div>
     </div>`;
 
     setTimeout(() => {
      try {
       destroyChart('att'); destroyChart('class'); destroyChart('grade'); destroyChart('boarding');
-      // 3D-style Weekly Attendance - Area Line
-      const attLabels = (d.weeklyAttendance||[]).map(w=>new Date(w.date).toLocaleDateString('en-GH',{weekday:'short'}));
-      const attData = (d.weeklyAttendance||[]).map(w=>{const t=parseInt(String(w.total||0)),p=parseInt(String(w.present||0));return t?((p/t)*100).toFixed(0):0;});
+      const NAVY='#14243A', ROYAL='#245B99', GOLD='#D4AF37';
+      const gridC='rgba(20,36,58,.06)';
+      const emptyMsg = (ctx,msg) => { if(ctx) ctx.parentElement.innerHTML = `<div class="qd-empty" style="padding-top:80px;">${msg}</div>`; };
+
+      const wk = d.weeklyAttendance||[];
       const attCtx = document.getElementById('attChart');
-      if (attCtx) {
-        const g = attCtx.getContext('2d').createLinearGradient(0,0,0,220);
-        g.addColorStop(0,'rgba(59,130,246,0.5)'); g.addColorStop(1,'rgba(59,130,246,0.02)');
-        charts.att = new Chart(attCtx,{type:'line',data:{labels:attLabels,datasets:[{label:'Attendance %',data:attData,fill:true,backgroundColor:g,borderColor:'#3b82f6',borderWidth:3,tension:.4,pointRadius:6,pointBackgroundColor:'#1e40af',pointBorderColor:'#fff',pointBorderWidth:2,pointHoverRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>v.raw+'%'}}},scales:{y:{min:0,max:100,grid:{color:'rgba(0,0,0,.04)'},ticks:{callback:v=>v+'%',font:{size:11}}},x:{grid:{display:false}}}}});
+      if (attCtx && !wk.length) emptyMsg(attCtx,'No attendance recorded in the last 7 days');
+      else if (attCtx) {
+        const attLabels = wk.map(w=>new Date(w.date).toLocaleDateString('en-GH',{weekday:'short'}));
+        const attData = wk.map(w=>{const t=parseInt(String(w.total||0)),p=parseInt(String(w.present||0));return t?+((p/t)*100).toFixed(0):0;});
+        const g = attCtx.getContext('2d').createLinearGradient(0,0,0,230);
+        g.addColorStop(0,'rgba(36,91,153,.28)'); g.addColorStop(1,'rgba(36,91,153,0)');
+        charts.att = new Chart(attCtx,{type:'line',data:{labels:attLabels,datasets:[{label:'Attendance %',data:attData,fill:true,backgroundColor:g,borderColor:ROYAL,borderWidth:2.5,tension:.35,pointRadius:4,pointBackgroundColor:'#fff',pointBorderColor:ROYAL,pointBorderWidth:2,pointHoverRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>v.raw+'%'}}},scales:{y:{min:0,max:100,grid:{color:gridC},ticks:{callback:v=>v+'%',font:{size:11}}},x:{grid:{display:false}}}}});
       }
-      // 3D-style Enrolment Bar
+
+      const cls = d.byClass||[];
       const clsCtx = document.getElementById('classChart');
-      if (clsCtx) {
-        const cols = ['#3b82f6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316','#ec4899','#14b8a6'];
-        charts.class = new Chart(clsCtx,{type:'bar',data:{labels:(d.byClass||[]).map(c=>c.class),datasets:[{label:'Students',data:(d.byClass||[]).map(c=>parseInt(String(c.count||0))),backgroundColor:cols,borderColor:cols.map(c=>c+'cc'),borderWidth:2,borderRadius:10,borderRadiusTopLeft:10,borderRadiusTopRight:10,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>v.raw+' students'}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.04)'},ticks:{stepSize:1}}}}});
+      if (clsCtx && !cls.length) emptyMsg(clsCtx,'No students enrolled yet');
+      else if (clsCtx) {
+        charts.class = new Chart(clsCtx,{type:'bar',data:{labels:cls.map(c=>c.class),datasets:[{label:'Students',data:cls.map(c=>parseInt(String(c.count||0))),backgroundColor:ROYAL,hoverBackgroundColor:NAVY,borderRadius:8,borderSkipped:false,maxBarThickness:38}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>v.raw+' students'}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,grid:{color:gridC},ticks:{precision:0}}}}});
       }
-      // 3D-style Grade Distribution Doughnut
+
+      const gd = d.gradeDistribution||[];
       const gradeCtx = document.getElementById('gradeChart');
-      if (gradeCtx) {
-        const gCols = ['#16a34a','#3b82f6','#f59e0b','#f97316','#ef4444','#8b5cf6','#06b6d4'];
-        charts.grade = new Chart(gradeCtx,{type:'doughnut',data:{labels:(d.gradeDistribution||[]).map(g=>'Grade '+g.grade),datasets:[{data:(d.gradeDistribution||[]).map(g=>parseInt(String(g.count||0))),backgroundColor:gCols,borderColor:'#fff',borderWidth:4,hoverOffset:20,hoverBorderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{size:11,weight:'600'},padding:10,usePointStyle:true}},tooltip:{callbacks:{label:v=>`${v.label}: ${v.raw} students`}}}}});
+      if (gradeCtx && !gd.length) emptyMsg(gradeCtx,'No Term 1 grades recorded yet');
+      else if (gradeCtx) {
+        const gMap = { A:'#245B99', B:'#5B8DC7', C:GOLD, D:'#E0A458', F:'#C0504D' };
+        charts.grade = new Chart(gradeCtx,{type:'doughnut',data:{labels:gd.map(g=>'Grade '+g.grade),datasets:[{data:gd.map(g=>parseInt(String(g.count||0))),backgroundColor:gd.map(g=>gMap[g.grade]||'#9AA5B5'),borderColor:'#fff',borderWidth:3,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{font:{size:12,weight:'600'},padding:12,usePointStyle:true}},tooltip:{callbacks:{label:v=>`${v.label}: ${v.raw}`}}}}});
       }
-      // 3D-style Boarding vs Day Pie
+
       const bCtx = document.getElementById('boardingChart');
-      if (bCtx) {
-        charts.boarding = new Chart(bCtx,{type:'pie',data:{labels:['Boarding','Day'],datasets:[{data:[bs,ds],backgroundColor:['rgba(14,116,144,.85)','rgba(180,83,9,.85)'],borderColor:['#0e7490','#b45309'],borderWidth:4,hoverOffset:16,hoverBorderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:13,weight:'700'},padding:16,usePointStyle:true}},tooltip:{callbacks:{label:v=>`${v.label}: ${v.raw} (${ts>0?((v.raw/ts)*100).toFixed(1):0}%)`}}}}});
+      if (bCtx && !(bs+ds)) emptyMsg(bCtx,'No students enrolled yet');
+      else if (bCtx) {
+        charts.boarding = new Chart(bCtx,{type:'doughnut',data:{labels:['Boarding','Day'],datasets:[{data:[bs,ds],backgroundColor:[NAVY,GOLD],borderColor:'#fff',borderWidth:3,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{font:{size:12,weight:'600'},padding:12,usePointStyle:true}},tooltip:{callbacks:{label:v=>`${v.label}: ${v.raw} (${ts>0?((v.raw/ts)*100).toFixed(1):0}%)`}}}}});
       }
      } catch(chartErr) { console.error('Dashboard chart error:', chartErr); }
     }, 250);
